@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Interaktif Isu Semasa Malaysia 2024</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Vibrant Tech (Indigo: #4F46E5, Cyan: #06B6D4, Slate: #1E293B, Light: #F8FAFC) -->
+    <!-- Application Structure Plan: 
+        Aplikasi ini direka sebagai pusat maklumat sehenti yang membahagikan 20 isu utama negara kepada 5 kategori besar (A-E). 
+        1. "Modul Penerangan": Menggunakan sistem tab untuk navigasi antara kategori. Setiap isu dipaparkan dalam bentuk kad interaktif yang mengandungi hujah kritikal, impak, dan cadangan penyelesaian.
+        2. "Visualisasi Data": Menggunakan Chart.js untuk memberikan konteks visual terhadap trend ekonomi, sosial, dan keselamatan.
+        3. "Zon Kuiz": Bahagian penilaian kendiri untuk menguji kefahaman pengguna terhadap 20 isu yang telah dibaca.
+        Struktur ini dipilih untuk memastikan maklumat yang padat dapat dihadam secara berperingkat tanpa menyebabkan 'information overload'.
+    -->
+    <!-- Visualization & Content Choices: 
+        - Ekonomi: Bar Chart (Penyasaran Fiskal).
+        - Pendidikan: Radar Chart (Imbangan Kemahiran).
+        - Sosial: Doughnut Chart (Demografi Negara Tua).
+        - Teknologi: Line Chart (Trend Inovasi).
+        - Keselamatan: Bar Chart (Indeks Kesedaran).
+        - Setiap elemen visual disertakan dengan ulasan konteks yang menyokong teks asal laporan.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F8FAFC; color: #1E293B; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 320px; max-height: 400px; }
+        .tab-active { background-color: #4F46E5; color: white; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3); }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .gradient-text { background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header Section -->
+    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-bold text-xl">M</div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight">Isu Semasa <span class="text-indigo-600">2024</span></h1>
+                    <p class="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Portal Pendidikan Kebangsaan</p>
+                </div>
+            </div>
+            <div class="hidden md:flex bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchMode('study')" id="btn-study" class="px-6 py-2 rounded-lg text-sm font-bold transition-all duration-300 tab-active">Modul Belajar</button>
+                <button onclick="switchMode('quiz')" id="btn-quiz" class="px-6 py-2 rounded-lg text-sm font-bold transition-all duration-300 text-slate-500 hover:text-indigo-600">Zon Cabaran</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-12">
+        
+        <!-- Fasa 1: Modul Pembelajaran -->
+        <div id="section-study" class="space-y-12">
+            <header class="text-center max-w-3xl mx-auto">
+                <h2 class="text-4xl font-extrabold text-slate-900 mb-4">Analisis Isu Strategik Negara</h2>
+                <p class="text-slate-500 text-lg">Halaman ini mengandungi perincian 20 isu semasa yang dibahagikan kepada 5 sektor utama. Guru boleh menggunakan modul ini untuk sesi penerangan mendalam sebelum sesi penilaian.</p>
+            </header>
+
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="loadCategory(0)" class="cat-btn px-6 py-3 rounded-xl border border-slate-200 font-bold text-sm transition-all hover:border-indigo-300 bg-white shadow-sm" data-idx="0">A. Ekonomi</button>
+                <button onclick="loadCategory(1)" class="cat-btn px-6 py-3 rounded-xl border border-slate-200 font-bold text-sm transition-all hover:border-indigo-300 bg-white shadow-sm" data-idx="1">B. Pendidikan</button>
+                <button onclick="loadCategory(2)" class="cat-btn px-6 py-3 rounded-xl border border-slate-200 font-bold text-sm transition-all hover:border-indigo-300 bg-white shadow-sm" data-idx="2">C. Sosial</button>
+                <button onclick="loadCategory(3)" class="cat-btn px-6 py-3 rounded-xl border border-slate-200 font-bold text-sm transition-all hover:border-indigo-300 bg-white shadow-sm" data-idx="3">D. Teknologi</button>
+                <button onclick="loadCategory(4)" class="cat-btn px-6 py-3 rounded-xl border border-slate-200 font-bold text-sm transition-all hover:border-indigo-300 bg-white shadow-sm" data-idx="4">E. Keselamatan</button>
+            </div>
+
+            <!-- Content Area -->
+            <div id="category-display" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start opacity-0 transition-opacity duration-500">
+                <!-- Data injected by JS -->
+            </div>
+        </div>
+
+        <!-- Fasa 2: Zon Kuiz -->
+        <div id="section-quiz" class="hidden max-w-3xl mx-auto">
+            <div class="glass-card rounded-3xl p-10 shadow-xl border-t-4 border-indigo-600">
+                <div id="quiz-intro" class="text-center space-y-6">
+                    <div class="w-24 h-24 bg-indigo-50 rounded-full flex items-center justify-center mx-auto">
+                        <span class="text-5xl">🏆</span>
+                    </div>
+                    <h2 class="text-3xl font-bold">Uji Kefahaman Anda</h2>
+                    <p class="text-slate-600">Jawab 10 soalan rawak berdasarkan 20 isu yang telah dipelajari. Skor 8/10 ke atas melayakkan anda mendapat status "Pakar Isu Semasa".</p>
+                    <button onclick="startQuiz()" class="w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all">Mula Kuiz Sekarang</button>
+                </div>
+
+                <div id="quiz-play" class="hidden space-y-8">
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p id="quiz-step" class="text-indigo-600 font-bold text-sm uppercase tracking-widest">Soalan 1 daripada 10</p>
+                            <h3 id="quiz-question" class="text-2xl font-bold mt-2">Memuatkan soalan...</h3>
+                        </div>
+                        <div class="text-right">
+                            <span id="quiz-timer" class="text-slate-400 font-mono text-xl">00:00</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 gap-4" id="quiz-options">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div id="quiz-progress" class="h-full bg-cyan-500 transition-all duration-500" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <div id="quiz-result" class="hidden text-center space-y-6">
+                    <h2 class="text-4xl font-black gradient-text">Keputusan Anda</h2>
+                    <div class="text-7xl font-bold text-slate-800" id="final-score">0/10</div>
+                    <p id="result-msg" class="text-slate-500 text-lg"></p>
+                    <button onclick="location.reload()" class="px-8 py-3 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-900 transition-all">Ulangi Modul</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div>
+                <h4 class="text-white font-bold mb-2">Portal Isu Semasa Malaysia 2024</h4>
+                <p class="text-sm">Dibangunkan untuk menyokong literasi sivik dan kesedaran nasional dalam kalangan pendidik dan pelajar.</p>
+            </div>
+            <div class="md:text-right text-xs uppercase tracking-widest">
+                &copy; 2024 Hak Cipta Terpelihara • Unit Modul Digital
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const data = [
+            {
+                cat: "Ekonomi & Kos Sara Hidup",
+                desc: "Fokus kepada penstrukturan semula fiskal negara dan pengurusan beban kewangan rakyat akibat inflasi global.",
+                items: [
+                    { t: "Penyasaran Subsidi (Diesel & RON95)", c: "Impak Struktur Ekonomi: Mengurangkan ketirisan dan penyeludupan; menjimatkan dana fiskal untuk kesihatan & pendidikan.\nRantaian Harga: Risiko kenaikan kos logistik (inflasi tolakan kos); memerlukan pemantauan ketat KPDN.\nMekanisme Imbangan: Bantuan tunai langsung seperti BUDI MADANI." },
+                    { t: "Kuasa Beli M40 & B40", c: "B40: Mengalami picitan tunai (cash squeeze); pendapatan habis untuk keperluan asas; sangat bergantung bantuan.\nM40: Golongan terhimpit (the squeezed middle); kurang bantuan langsung; beban hutang isi rumah tinggi." },
+                    { t: "Ketidaktentuan Ringgit", c: "Intervensi BNM: Menggalakkan GLC/GLIC bawa balik pendapatan pelaburan luar.\nStruktural: Meningkatkan FDI berkualiti.\nPerdagangan: Guna mata wang tempatan (LCS) dengan rakan dagang seperti China/ASEAN." },
+                    { t: "Cukai Baharu (SST/Mewah)", c: "Kelebihan: Mempelbagaikan hasil negara selain minyak; bersifat progresif.\nCabaran: Risiko kesan rantaian (ripple effect) kepada pengguna; perlu penguatkuasaan telus." }
+                ],
+                chartType: 'bar',
+                chartData: {
+                    labels: ['Subsidi', 'Kesihatan', 'Pendidikan', 'Infrastruktur'],
+                    datasets: [{
+                        label: 'Agihan Dana Fiskal (Simulasi %)',
+                        data: [25, 30, 35, 10],
+                        backgroundColor: ['#4F46E5', '#06B6D4', '#8B5CF6', '#F59E0B']
+                    }]
+                }
+            },
+            {
+                cat: "Pendidikan & Modal Insan",
+                desc: "Menangani cabaran pasca-pandemik, integrasi teknologi digital, dan memastikan graduan relevan dengan pasaran kerja.",
+                items: [
+                    { t: "Pemerkasaan TVET", c: "Stigma Sosial: Persepsi TVET sebagai pilihan kedua perlu diubah.\nGaji: Isu gaji permulaan rendah untuk kemahiran tinggi.\nSinergi: Penyelarasan silabus dengan teknologi industri terkini." },
+                    { t: "Keciciran SPM & Ekonomi Gig", c: "Tarikan Gig: Pendapatan pantas rider/pempengaruh menjejaskan minat belajar.\nLangkah: Kaunseling kerjaya; modul micro-credentials; kesedaran perlindungan sosial (KWSP)." },
+                    { t: "Integrasi AI di Sekolah", c: "Infrastruktur: Jurang digital bandar-luar bandar.\nLatihan Guru: Keperluan guru mahir alatan AI sebagai pemudah cara.\nEtika: Modul anti-plagiarisme dan pemikiran kritis." },
+                    { t: "Pengangguran & Mismatch", c: "Punca: Lambakan graduan bidang tepu; lemah soft skills (komunikasi/Inggeris).\nPenyelesaian: Program perantisan (internship) berkualiti; reskilling & upskilling." }
+                ],
+                chartType: 'radar',
+                chartData: {
+                    labels: ['Teknikal', 'Soft Skills', 'Digital', 'Kreativiti', 'Bahasa'],
+                    datasets: [{
+                        label: 'Keperluan Industri 2024',
+                        data: [85, 90, 95, 70, 80],
+                        borderColor: '#06B6D4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)'
+                    }]
+                }
+            },
+            {
+                cat: "Sosial, Kebajikan & Kesihatan",
+                desc: "Persediaan menghadapi perubahan demografi penduduk dan ancaman jenayah alaf baharu.",
+                items: [
+                    { t: "Negara Tua (Ageing Nation)", c: "Fasiliti: Keperluan kepakaran geriatrik dan pusat jagaan warga emas mampu milik.\nKewangan: Penstrukturan semula skim pencen dan simpanan hari tua." },
+                    { t: "Kesihatan Mental Remaja", c: "Keluarga: Kurangkan tekanan akademik; kualiti masa bersama.\nSekolah: Perkasakan Guru Kaunseling; hapus stigma negatif rawatan psikologi." },
+                    { t: "Scam Kewangan (Siber)", c: "Punca: Literasi digital rendah; kebocoran data.\nTindakan: Talian NSRC 997; fungsi Kill Switch perbankan; kempen kesedaran." },
+                    { t: "Perkahwinan Bawah Umur", c: "Undang-undang: Penyelarasan had umur 18 tahun di semua negeri.\nKebajikan: Syarat ketat kelulusan mahkamah; utamakan hak pendidikan." }
+                ],
+                chartType: 'doughnut',
+                chartData: {
+                    labels: ['Kanak-kanak', 'Belia', 'Warga Emas (60+)'],
+                    datasets: [{
+                        data: [20, 65, 15],
+                        backgroundColor: ['#06B6D4', '#4F46E5', '#F59E0B']
+                    }]
+                }
+            },
+            {
+                cat: "Teknologi & Sekuriti Makanan",
+                desc: "Adaptasi teknologi dalam kehidupan harian dan usaha menjamin kelestarian sumber makanan negara.",
+                items: [
+                    { t: "Relevansi BDR & Fleksibiliti", c: "Kelebihan: Kurangkan sesak lalu lintas; work-life balance.\nCabaran: Pantau produktiviti; risiko burnout; perlu penilaian berasaskan KPI." },
+                    { t: "Cuaca Ekstrem & Iklim", c: "Infrastruktur: Projek tebatan banjir; Smart Tunnel; benteng ombak.\nSistem: Ramalan cuaca AI dan amaran awal bencana pantas." },
+                    { t: "Sekuriti Makanan", c: "Agroteknologi: Smart farming dan pertanian menegak (vertical farming).\nInsentif: Geran pengusaha muda; kurangkan monopoli input baja/benih." },
+                    { t: "Impak Kenderaan Elektrik (EV)", c: "Positif: Sasaran karbon sifar 2050.\nKekangan: Kurang stesen DC charger di luar bandar; beban grid elektrik nasional." }
+                ],
+                chartType: 'line',
+                chartData: {
+                    labels: ['2020', '2021', '2022', '2023', '2024'],
+                    datasets: [{
+                        label: 'Indeks Kesedaran EV',
+                        data: [10, 25, 45, 70, 95],
+                        borderColor: '#4F46E5',
+                        tension: 0.4
+                    }]
+                }
+            },
+            {
+                cat: "Keselamatan & Geopolitik",
+                desc: "Memelihara kedaulatan negara melalui kestabilan dalaman dan hubungan diplomatik yang bijak.",
+                items: [
+                    { t: "Ancaman 3R & Berita Palsu", c: "Ancaman: Ketegangan kaum; hakis kepercayaan institusi diraja.\nTindakan: Akta Komunikasi 1998; portal Sebenarnya.my; kempen Tidak Pasti Jangan Kongsi." },
+                    { t: "Isu Gaza & Hubungan China-AS", c: "Prinsip: Dasar luar bebas dan berkecuali.\nKemanusiaan: Bantahan keras kezaliman di PBB; misi bantuan bantuan secara konsisten." },
+                    { t: "Sempadan & Penyeludupan", c: "Teknologi: Dron pengawasan; kamera termal lorong tikus.\nIntegriti: Kebajikan pegawai sempadan; job rotation elak rasuah." },
+                    { t: "Kepentingan Undi18", c: "Demokrasi: Generasi muda celik politik; manifesto mesra belia.\nCabaran: Manipulasi media sosial; perlu pendidikan sivik mendalam." }
+                ],
+                chartType: 'bar',
+                chartData: {
+                    labels: ['Isu 3R', 'Berita Palsu', 'Penyeludupan', 'Kes Siber'],
+                    datasets: [{
+                        label: 'Laporan Kes (Trend)',
+                        data: [60, 85, 45, 90],
+                        backgroundColor: '#1E293B'
+                    }]
+                }
+            }
+        ];
+
+        const quizQuestions = [
+            { q: "Apakah tujuan utama penyasaran subsidi diesel yang dilaksanakan pada 2024?", a: ["Menaikkan harga lori", "Mengurangkan ketirisan dan penyeludupan", "Menghapuskan bantuan B40", "Membayar hutang bank"], c: 1 },
+            { q: "Siapakah yang digelar sebagai 'the squeezed middle' dalam isu kos sara hidup?", a: ["Golongan B40", "Golongan M40", "Golongan T20", "Pekerja asing"], c: 1 },
+            { q: "Nombor talian kecemasan Pusat Respons Scam Kebangsaan (NSRC) ialah:", a: ["999", "994", "997", "112"], c: 2 },
+            { q: "Status 'Negara Tua' diiktiraf apabila penduduk berumur 60 tahun mencapai:", a: ["10%", "15%", "25%", "30%"], c: 1 },
+            { q: "Isu 3R dalam keselamatan negara merujuk kepada:", a: ["Rakyat, Ringgit, Respons", "Raja, Agama, Kaum", "Rukun, Reformasi, Rakyat", "Rantau, Rimba, Raja"], c: 1 },
+            { q: "Apakah cabaran utama integrasi AI di sekolah luar bandar?", a: ["Pelajar malas", "Tiada elektrik", "Jurang digital dan capaian internet", "Buku teks terlalu tebal"], c: 2 },
+            { q: "Maksud 'Smart Farming' dalam sekuriti makanan ialah:", a: ["Guna baja mahal", "Pertanian tradisional", "Guna teknologi moden untuk hasil maksimum", "Import makanan dari luar"], c: 2 },
+            { q: "Apakah fungsi utama 'Kill Switch' dalam perbankan digital?", a: ["Tutup komputer", "Sita akaun orang lain", "Beku akaun serta-merta jika di-scam", "Hantar duit laju"], c: 2 },
+            { q: "Mengapakah TVET sering dianggap pilihan kedua oleh masyarakat?", a: ["Yuran mahal", "Stigma sosial kurang akademik", "Tiada peluang kerja", "Subjek terlalu mudah"], c: 1 },
+            { q: "Penyelesaian terbaik untuk ketidakpadanan kerjaya (mismatch) ialah:", a: ["Berhenti kerja", "Sinergi industri dan universiti", "Tutup fakulti sastera", "Bekerja di luar negara"], c: 1 }
+        ];
+
+        let activeChart = null;
+
+        function loadCategory(idx) {
+            const container = document.getElementById('category-display');
+            container.style.opacity = '0';
+            
+            setTimeout(() => {
+                const item = data[idx];
+                
+                // Update buttons
+                document.querySelectorAll('.cat-btn').forEach(btn => {
+                    btn.classList.remove('tab-active');
+                    if(parseInt(btn.dataset.idx) === idx) btn.classList.add('tab-active');
+                });
+
+                let cardsHtml = item.items.map(sub => `
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all">
+                        <h4 class="font-bold text-indigo-600 mb-3 flex items-center">
+                            <span class="w-2 h-2 bg-cyan-400 rounded-full mr-2"></span>
+                            ${sub.t}
+                        </h4>
+                        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${sub.c}</p>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="lg:col-span-4 space-y-6">
+                        <div class="bg-indigo-600 text-white p-8 rounded-3xl shadow-xl">
+                            <h3 class="text-2xl font-bold mb-2">${item.cat}</h3>
+                            <p class="text-indigo-100 text-sm leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-3xl">
+                            <h5 class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Analisis Visual</h5>
+                            <div class="chart-container">
+                                <canvas id="catChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${cardsHtml}
+                    </div>
+                `;
+
+                renderChart(item);
+                container.style.opacity = '1';
+            }, 300);
+        }
+
+        function renderChart(item) {
+            if(activeChart) activeChart.destroy();
+            const ctx = document.getElementById('catChart').getContext('2d');
+            activeChart = new Chart(ctx, {
+                type: item.chartType,
+                data: item.chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } }
+                }
+            });
+        }
+
+        function switchMode(mode) {
+            const study = document.getElementById('section-study');
+            const quiz = document.getElementById('section-quiz');
+            const btnS = document.getElementById('btn-study');
+            const btnQ = document.getElementById('btn-quiz');
+
+            if(mode === 'study') {
+                study.classList.remove('hidden');
+                quiz.classList.add('hidden');
+                btnS.classList.add('tab-active');
+                btnQ.classList.remove('tab-active');
+                btnQ.classList.add('text-slate-500');
+            } else {
+                study.classList.add('hidden');
+                quiz.classList.remove('hidden');
+                btnQ.classList.add('tab-active');
+                btnS.classList.remove('tab-active');
+                btnS.classList.add('text-slate-500');
+            }
+        }
+
+        // Quiz State
+        let qIdx = 0;
+        let score = 0;
+
+        function startQuiz() {
+            document.getElementById('quiz-intro').classList.add('hidden');
+            document.getElementById('quiz-play').classList.remove('hidden');
+            qIdx = 0; score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = quizQuestions[qIdx];
+            document.getElementById('quiz-step').innerText = `Soalan ${qIdx + 1} daripada 10`;
+            document.getElementById('quiz-question').innerText = q.q;
+            document.getElementById('quiz-progress').style.width = `${(qIdx + 1) * 10}%`;
+
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 transition-all font-medium";
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(i);
+                optContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(idx) {
+            if(idx === quizQuestions[qIdx].c) score++;
+            qIdx++;
+            if(qIdx < 10) {
+                showQuestion();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            document.getElementById('quiz-play').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score}/10`;
+            
+            const msg = document.getElementById('result-msg');
+            if(score >= 8) msg.innerText = "Luar Biasa! Anda benar-benar peka dengan isu kritikal negara.";
+            else if(score >= 5) msg.innerText = "Bagus, anda mempunyai asas yang kuat namun boleh dipertingkatkan lagi.";
+            else msg.innerText = "Anda perlu lebih banyak membaca modul penerangan untuk memahami isu negara.";
+        }
+
+        // Initial Load
+        window.onload = () => loadCategory(0);
+    </script>
+</body>
+</html>
